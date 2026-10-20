@@ -1,0 +1,6 @@
+from app.vision import tag_image
+
+with open("data/images/test.jpg", "rb") as f:
+    tags = tag_image(f.read())
+
+print(tags.model_dump_json(indent=2))

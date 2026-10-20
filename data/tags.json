@@ -1,0 +1,53 @@
+{
+  "blurry1.jpg": {
+    "status": "tagged",
+    "tags": {
+      "subject": "Abstract bokeh lights",
+      "category": "other",
+      "attributes": [
+        "blurry",
+        "out-of-focus",
+        "green and yellow hues",
+        "circular lights",
+        "natural light effect",
+        "soft illumination"
+      ],
+      "caption": "An abstract image filled with soft, out-of-focus bokeh circles in various shades of green, yellow, and white, suggesting light filtering through foliage.",
+      "confidence": 0.9
+    }
+  },
+  "blurry2.jpg": {
+    "status": "tagged",
+    "tags": {
+      "subject": "abstract colorful lights",
+      "category": "other",
+      "attributes": [
+        "blurred",
+        "colorful",
+        "glowing",
+        "abstract",
+        "soft focus",
+        "gradient"
+      ],
+      "caption": "An abstract background features a blend of blurred colorful lights in shades of blue, teal, orange, and purple.",
+      "confidence": 0.95
+    }
+  },
+  "blurry3.jpg": {
+    "status": "flagged",
+    "tags": {
+      "subject": "abstract light blurs",
+      "category": "other",
+      "attributes": [
+        "blurry",
+        "colorful",
+        "dark background",
+        "streaks of light",
+        "abstract",
+        "teal and orange hues"
+      ],
+      "caption": "An extremely blurry abstract image features streaks of teal and orange light on a dark background.",
+      "confidence": 0.1
+    }
+  }
+}
