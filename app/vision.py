@@ -9,6 +9,12 @@ from google.genai import errors
 
 from app.schema import ImageTags
 
+
+# Estimated prices in micro-USD per 1M tokens. Verify on Google's pricing page.
+# The free tier charges $0, but we log the estimate so the cost habit is real.
+PRICE_IN_PER_M = 300_000
+PRICE_OUT_PER_M = 2_500_000
+
 load_dotenv()
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.5-flash")
@@ -39,9 +45,19 @@ def tag_image(image_bytes: bytes, mime_type: str = "image/jpeg") -> ImageTags:
             response_schema=ImageTags,
         ),
     ))
+    u = resp.usage_metadata
+    in_tok = (u.prompt_token_count or 0) if u else 0
+    # Reasoning ("thinking") tokens are billed as output tokens
+    out_tok = ((u.candidates_token_count or 0) + (u.thoughts_token_count or 0)) if u else 0
+    usage = {
+        "model": MODEL,
+        "input_tokens": in_tok,
+        "output_tokens": out_tok,
+        "cost_micro_usd": (in_tok * PRICE_IN_PER_M + out_tok * PRICE_OUT_PER_M) // 1_000_000,
+    }
     # Never trust the model: validate even though we asked for a schema
     try:
-        return ImageTags.model_validate_json(resp.text)
+        return ImageTags.model_validate_json(resp.text), usage
     except ValidationError as e:
         raise ValueError(f"Invalid model output: {e}") from e
     

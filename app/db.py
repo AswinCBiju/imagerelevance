@@ -55,3 +55,21 @@ def save_result(conn, filename: str, status: str, tags: dict | None = None, erro
              tags["caption"], tags["confidence"]),
         )
     conn.commit()
+
+def log_call(conn, kind: str, image_id: int | None, usage: dict) -> None:
+    conn.execute(
+        """INSERT INTO ai_calls (kind, model, image_id, input_tokens, output_tokens, cost_micro_usd)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (kind, usage["model"], image_id, usage["input_tokens"],
+         usage["output_tokens"], usage["cost_micro_usd"]),
+    )
+    conn.commit()
+
+
+def get_image_id(conn, filename: str) -> int:
+    return conn.execute("SELECT id FROM images WHERE filename = ?", (filename,)).fetchone()["id"]
+
+
+def is_done(conn, filename: str) -> bool:
+    row = conn.execute("SELECT status FROM images WHERE filename = ?", (filename,)).fetchone()
+    return bool(row) and row["status"] in ("tagged", "flagged")
