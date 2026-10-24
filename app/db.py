@@ -73,3 +73,32 @@ def get_image_id(conn, filename: str) -> int:
 def is_done(conn, filename: str) -> bool:
     row = conn.execute("SELECT status FROM images WHERE filename = ?", (filename,)).fetchone()
     return bool(row) and row["status"] in ("tagged", "flagged")
+
+def save_vector(conn, image_id: int, vector: list[float], model: str) -> None:
+    conn.execute(
+        """INSERT INTO image_vectors (image_id, vector, model, dims) VALUES (?, ?, ?, ?)
+           ON CONFLICT(image_id) DO UPDATE SET
+               vector = excluded.vector, model = excluded.model, dims = excluded.dims""",
+        (image_id, json.dumps(vector), model, len(vector)),
+    )
+    conn.commit()
+
+
+def images_needing_vectors(conn):
+    return conn.execute(
+        """SELECT i.id, i.filename, t.subject, t.caption
+           FROM images i
+           JOIN image_tags t ON t.image_id = i.id
+           LEFT JOIN image_vectors v ON v.image_id = i.id
+           WHERE v.image_id IS NULL"""
+    ).fetchall()
+
+
+def all_vectors(conn):
+    rows = conn.execute(
+        """SELECT i.filename, t.subject, t.category, t.confidence, v.vector
+           FROM image_vectors v
+           JOIN images i ON i.id = v.image_id
+           JOIN image_tags t ON t.image_id = i.id"""
+    ).fetchall()
+    return [(dict(r) | {"vector": json.loads(r["vector"])}) for r in rows]
