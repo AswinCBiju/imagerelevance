@@ -1,0 +1,38 @@
+[
+    {
+    "title": "How red foxes hunt in winter",
+    "body": "Red foxes listen for mice moving under the snow, then pounce from above. Their thick orange coats keep them warm while they hunt at dawn and dusk.",
+    "expected_subject": "red fox",
+    "correct_images": ["red_fox1.jpg", "red_fox2.jpg"]
+    },
+    {
+    "title": "Inside a gray wolf pack",
+    "body": "Gray wolves live in family packs. The pack hunts together, travels long distances and howls to keep in touch.",
+    "expected_subject": "gray wolf",
+    "correct_images": ["gray_wolf1.jpg", "gray_wolf2.jpg"]
+    },
+    {
+    "title": "What causes a volcanic eruption?",
+    "body": "Magma rises through cracks in the Earth's crust when pressure builds up. The result can be a gentle lava flow or an explosive ash cloud.",
+    "expected_subject": "volcano",
+    "correct_images": []
+    },
+    {
+    "title": "Coyotes in the suburbs",
+    "body": "Coyotes have adapted to life near people, hunting rodents at night and denning under porches. Learn how to keep pets safe and why these animals are part of the urban ecosystem.",
+    "expected_subject": "coyote",
+    "correct_images": []
+    },
+    {
+    "title": "Caring for a Siberian husky",
+    "body": "Huskies need a lot of daily exercise and a cool place to rest. Their thick double coat sheds heavily twice a year, and they are famously good at escaping from yards.",
+    "expected_subject": "Siberian husky",
+    "correct_images": ["husky1.jpg"]
+    },
+    {
+    "title": "Are wolves dangerous to people?",
+    "body": "Healthy wild wolves rarely attack humans and usually avoid them. Most encounters end with the wolf running away, though livestock losses remain a source of conflict with farmers.",
+    "expected_subject": "wolf",
+    "correct_images": ["gray_wolf1.jpg", "gray_wolf2.jpg"]
+    }
+]
