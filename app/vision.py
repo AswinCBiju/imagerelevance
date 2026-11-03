@@ -1,14 +1,12 @@
 import os
+import time
+
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import ValidationError
-import time
-from google.genai import errors
-
 
 from app.schema import ImageTags
-
 
 # Estimated prices in micro-USD per 1M tokens. Verify on Google's pricing page.
 # The free tier charges $0, but we log the estimate so the cost habit is real.
@@ -27,6 +25,8 @@ PROMPT = """Analyze this image and return JSON with these fields:
 - confidence: your honest 0.0 to 1.0 certainty about the subject and category.
   Use a low value if the image is blurry, ambiguous, or you are unsure.
 """
+
+
 def with_retries(fn, attempts=4, base_delay=2):
     for attempt in range(attempts):
         try:
@@ -40,8 +40,10 @@ def with_retries(fn, attempts=4, base_delay=2):
             if e.code != 429 or attempt == attempts - 1:
                 raise
             time.sleep(60)
+    raise RuntimeError("with_retries ran out of attempts")
 
-def tag_image(image_bytes: bytes, mime_type: str = "image/jpeg") -> ImageTags:
+
+def tag_image(image_bytes: bytes, mime_type: str = "image/jpeg") -> tuple[ImageTags, dict]:
     resp = with_retries(lambda: client.models.generate_content(
         model=MODEL,
         contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime_type), PROMPT],
@@ -50,6 +52,7 @@ def tag_image(image_bytes: bytes, mime_type: str = "image/jpeg") -> ImageTags:
             response_schema=ImageTags,
         ),
     ))
+
     u = resp.usage_metadata
     in_tok = (u.prompt_token_count or 0) if u else 0
     # Reasoning ("thinking") tokens are billed as output tokens
@@ -60,9 +63,9 @@ def tag_image(image_bytes: bytes, mime_type: str = "image/jpeg") -> ImageTags:
         "output_tokens": out_tok,
         "cost_micro_usd": (in_tok * PRICE_IN_PER_M + out_tok * PRICE_OUT_PER_M) // 1_000_000,
     }
+
     # Never trust the model: validate even though we asked for a schema
     try:
-        return ImageTags.model_validate_json(resp.text), usage
+        return ImageTags.model_validate_json(resp.text or ""), usage
     except ValidationError as e:
         raise ValueError(f"Invalid model output: {e}") from e
-    
