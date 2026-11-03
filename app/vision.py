@@ -34,7 +34,12 @@ def with_retries(fn, attempts=4, base_delay=2):
         except errors.ServerError:
             if attempt == attempts - 1:
                 raise
-            time.sleep(base_delay * 2 ** attempt)
+            time.sleep(base_delay * 2 ** attempt)  # 2s, 4s, 8s
+        except errors.ClientError as e:
+            # 429 = per-minute quota; wait out the window, then try again
+            if e.code != 429 or attempt == attempts - 1:
+                raise
+            time.sleep(60)
 
 def tag_image(image_bytes: bytes, mime_type: str = "image/jpeg") -> ImageTags:
     resp = with_retries(lambda: client.models.generate_content(

@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 
 from app.embeddings import cosine, embed_text
+from app.subject_match import subject_matches
 
 # Starting values. The eval script below finds better ones.
 MIN_CONFIDENCE = 0.7
 MIN_SIMILARITY = 0.75
-MIN_SUBJECT_SIM = 0.90
+MIN_SUBJECT_SIM = 0.80
+SUBJECT_AUTO_ACCEPT = 0.97    # at or above this, accept without asking the model
 
 _cache: dict[str, list[float]] = {}
 
@@ -34,6 +36,8 @@ def check(post: dict, image: dict, similarity: float) -> Decision:
     subj = cosine(_vec(post["expected_subject"]), _vec(image["subject"]))
     if subj < MIN_SUBJECT_SIM:
         return Decision(False, f"subject mismatch: expected {post['expected_subject']}, detected {image['subject']} ({subj:.2f})")
+    if subj < SUBJECT_AUTO_ACCEPT and not subject_matches(post["expected_subject"], image["subject"]):
+        return Decision(False, f"subject mismatch: expected {post['expected_subject']}, detected {image['subject']} (confirmed by model)")
 
     if similarity < MIN_SIMILARITY:
         return Decision(False, f"similarity {similarity:.2f} below threshold {MIN_SIMILARITY:.2f}")

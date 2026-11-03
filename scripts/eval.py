@@ -40,25 +40,3 @@ for p, img, sim, reasons, ok in rows:
             print(f"           - {r}")
 print(f"\n{right}/{len(posts)} correct\n")
 
-# Sweep both thresholds to find a safe range
-print("Correct decisions for each threshold pair")
-subj_values = [0.65, 0.70, 0.75, 0.80, 0.85]
-sim_values = [0.75, 0.78, 0.80, 0.82]
-print("subj \\ sim  " + "  ".join(f"{s:.2f}" for s in sim_values))
-for ss in subj_values:
-    line = []
-    for sm in sim_values:
-        guard.MIN_SUBJECT_SIM, guard.MIN_SIMILARITY = ss, sm
-        n, _ = evaluate()
-        line.append(f"{n}/{len(posts)}")
-    print(f"  {ss:.2f}      " + "   ".join(line))
-
-# Diagnostic: subject similarity for each post's top 3 candidates
-print("\nTop 3 per post: page score, subject score")
-for p in posts:
-    sv = guard._vec(p["expected_subject"])
-    top = sorted(images, key=lambda im: cosine(p["vector"], im["vector"]), reverse=True)[:3]
-    print(f"\n{p['title']}  (expects: {p['expected_subject']})")
-    for im in top:
-        mark = "OK" if im["filename"] in p["correct_images"] else "  "
-        print(f"  {cosine(p['vector'], im['vector']):.3f}  {cosine(sv, guard._vec(im['subject'])):.3f}  {mark} {im['filename']:<18} {im['subject']}")

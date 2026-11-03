@@ -34,5 +34,11 @@
     "body": "Healthy wild wolves rarely attack humans and usually avoid them. Most encounters end with the wolf running away, though livestock losses remain a source of conflict with farmers.",
     "expected_subject": "wolf",
     "correct_images": ["gray_wolf1.jpg", "gray_wolf2.jpg"]
+    },
+    {
+    "title": "Choosing a first dog",
+    "body": "A good family dog is friendly, easy to train and happy with daily walks. Consider your space and schedule, and plan for early socialization and regular vet visits.",
+    "expected_subject": "dog",
+    "correct_images": ["dog1.jpg", "husky1.jpg"]
     }
 ]
