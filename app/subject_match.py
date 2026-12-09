@@ -3,8 +3,6 @@ from pydantic import BaseModel
 from app.db import get_conn, log_call
 from app.vision import MODEL, PRICE_IN_PER_M, PRICE_OUT_PER_M, client, with_retries
 
-from app.vision import MODEL, client, with_retries
-
 
 class SubjectMatch(BaseModel):
     matches: bool
