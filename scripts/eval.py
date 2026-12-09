@@ -49,4 +49,14 @@ for p, img, sim, reasons, ok in rows:
     if not ok:
         for r in reasons[:2]:
             print(f"           - {r}")
-print(f"\n{right}/{len(posts)} correct\n")
+
+answerable = [r for r in rows if r[0]["correct_images"]]
+unanswerable = [r for r in rows if not r[0]["correct_images"]]
+top1 = sum(r[4] for r in answerable)
+refused = sum(r[4] for r in unanswerable)
+wrong_accepts = sum(1 for r in rows if r[1] is not None and not r[4])
+
+print(f"\nOverall: {right}/{len(posts)} correct")
+print(f"Top-1 precision (posts with a right answer): {top1}/{len(answerable)} = {top1 / len(answerable):.1%}")
+print(f"Correct refusals (posts with no right answer): {refused}/{len(unanswerable)}")
+print(f"Wrong suggestions shown to a user: {wrong_accepts}\n")

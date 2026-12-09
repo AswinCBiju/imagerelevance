@@ -112,5 +112,35 @@
     "body": "From wooden prototypes to nuclear fleets, submarines changed naval warfare and deep-sea exploration.",
     "expected_subject": "submarine",
     "correct_images": []
+    },
+    {
+    "title": "Lions and the African savanna",
+    "body": "Lions live in prides on the African savanna, where the females do most of the hunting and the males defend the territory.",
+    "expected_subject": "lion",
+    "correct_images": []
+    },
+    {
+    "title": "Red pandas in the Himalayas",
+    "body": "Red pandas are small, rust-colored mammals that live in bamboo forests and spend most of their time in trees.",
+    "expected_subject": "red panda",
+    "correct_images": []
+    },
+    {
+    "title": "Choosing a pickup truck",
+    "body": "Think about towing capacity, bed length and fuel economy before buying a pickup truck for work or weekends.",
+    "expected_subject": "pickup truck",
+    "correct_images": []
+    },
+    {
+    "title": "Planting tulip bulbs in autumn",
+    "body": "Plant tulip bulbs in autumn, pointed end up, so they flower in spring. They need well-drained soil and a sunny spot.",
+    "expected_subject": "tulip",
+    "correct_images": ["tulip1.jpg"]
+    },
+    {
+    "title": "How to make sushi at home",
+    "body": "Good sushi starts with seasoned rice and fresh fish. Roll it tightly and slice with a wet, sharp knife.",
+    "expected_subject": "sushi",
+    "correct_images": ["sushi1.jpg"]
     }
 ]
