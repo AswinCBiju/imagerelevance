@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from app.db import get_conn, get_text_vector, log_call, save_text_vector
 from app.embeddings import cosine, embed_text
 from app.subject_match import subject_matches
 
@@ -13,10 +14,17 @@ _cache: dict[str, list[float]] = {}
 
 
 def _vec(text: str) -> list[float]:
-    if text not in _cache:
-        _cache[text], _ = embed_text(text)
-    return _cache[text]
-
+    if text in _cache:
+        return _cache[text]
+    conn = get_conn()
+    vec = get_text_vector(conn, text)
+    if vec is None:
+        vec, usage = embed_text(text)
+        save_text_vector(conn, text, vec, usage["model"])
+        log_call(conn, "embedding", None, usage)
+    conn.close()
+    _cache[text] = vec
+    return vec
 
 @dataclass
 class Decision:

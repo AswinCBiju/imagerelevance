@@ -28,3 +28,6 @@ Command: `python3 -m scripts.costs`
 - No-match post returns reasons (Probe 4)
 - Ranked suggestions via API (Probe 2)
 - Review workflow, jobs, validation errors
+
+## Budget guard
+Command: `MAX_CALLS_PER_DAY=1 python3 -c "from app.db import get_conn, check_budget; check_budget(get_conn())"`

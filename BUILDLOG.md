@@ -22,6 +22,7 @@
 - **Missing cost entries.** The eval script threw away embedding usage, so
   those calls were never logged. Fixed by storing post vectors and logging each
   embedding once.
+  
 ## Prompt tuning moved the failures instead of removing them
 - After tightening the extraction prompt, the wolf post was fixed but the deer
   post broke ("antler" extracted as the subject, so a deer photo was refused).
@@ -31,3 +32,10 @@
   over-refusals (the guard failed safe). Likely real fix: give the yes/no
   check the post title, not just the extracted subject. Not done yet.
 - I did not relabel the tulip post to make it pass.
+
+## Hidden, unlogged embedding calls
+- My cost log undercounted. The guard embedded subject text on every eval run
+  and discarded the usage data, so those calls never reached `ai_calls`.
+  Found while reading guard.py for the jobs work. Fix: store subject vectors
+  in SQLite and log each embedding once. Added a jobs table (progress and
+  failed counts) and a daily call/cost budget guard.

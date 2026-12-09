@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -148,3 +149,63 @@ def save_post_vector(conn, post_id: int, vector: list[float], model: str) -> Non
         (post_id, json.dumps(vector), model, len(vector)),
     )
     conn.commit()
+
+# ---------- text vectors (subject embeddings) ----------
+
+def get_text_vector(conn, content: str) -> list[float] | None:
+    row = conn.execute(
+        "SELECT vector FROM text_vectors WHERE content = ?", (content,)
+    ).fetchone()
+    return json.loads(row["vector"]) if row else None
+
+
+def save_text_vector(conn, content: str, vector: list[float], model: str) -> None:
+    conn.execute(
+        """INSERT OR REPLACE INTO text_vectors (content, vector, model, dims)
+           VALUES (?, ?, ?, ?)""",
+        (content, json.dumps(vector), model, len(vector)),
+    )
+    conn.commit()
+
+
+# ---------- jobs ----------
+
+def start_job(conn, kind: str, total: int) -> int:
+    cur = conn.execute(
+        "INSERT INTO jobs (kind, status, total) VALUES (?, 'running', ?)", (kind, total)
+    )
+    conn.commit()
+    return cur.lastrowid
+
+
+def update_job(conn, job_id: int, done: int, failed: int) -> None:
+    conn.execute("UPDATE jobs SET done = ?, failed = ? WHERE id = ?", (done, failed, job_id))
+    conn.commit()
+
+
+def finish_job(conn, job_id: int, status: str, error: str | None = None) -> None:
+    conn.execute(
+        "UPDATE jobs SET status = ?, error = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?",
+        (status, error, job_id),
+    )
+    conn.commit()
+
+
+# ---------- budget guard ----------
+
+class BudgetExceeded(Exception):
+    pass
+
+
+def check_budget(conn) -> None:
+    """Raise BudgetExceeded if today's AI calls or cost passed the configured limit."""
+    max_calls = int(os.environ.get("MAX_CALLS_PER_DAY", "400"))
+    max_cost = int(os.environ.get("MAX_COST_MICRO_USD_PER_DAY", "500000"))
+    row = conn.execute(
+        """SELECT COUNT(*) AS n, COALESCE(SUM(cost_micro_usd), 0) AS cost
+           FROM ai_calls WHERE date(created_at) = date('now')"""
+    ).fetchone()
+    if row["n"] >= max_calls:
+        raise BudgetExceeded(f"daily call limit reached ({row['n']}/{max_calls})")
+    if row["cost"] >= max_cost:
+        raise BudgetExceeded(f"daily cost limit reached ({row['cost']}/{max_cost} micro-USD)")
