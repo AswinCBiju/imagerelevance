@@ -1,0 +1,24 @@
+# BUILDLOG: AI usage log
+
+## Where AI helped
+- Used an AI assistant to plan the build in small steps, and to write the guard,
+  retry and caching code. I reviewed and ran each step before committing.
+
+## Where the AI or the model was wrong, and what I changed
+- **Overconfident vision scores.** Gemini reported 0.9 confidence on a mildly
+  blurry image. Fix: a scoring rubric in the prompt, plus a truly ambiguous
+  image, which now gets 0.1 and is flagged.
+- **Raw cosine is not a percentage.** Unrelated images still scored about
+  0.71-0.75, so page similarity alone cannot reject unrelated matches.
+- **Page similarity cannot separate near-identical cases.** A "coyote" post
+  (0.782 vs a wolf photo) and a "wolves are dangerous" post (0.780 vs the same
+  photos) scored almost the same, but one must be refused and one accepted.
+- **Embeddings measure relatedness, not "is a kind of".** "dog" vs "golden
+  retriever puppy" scored 0.885, only 0.015 above coyote vs wolf (0.870).
+  Fix: a cheap yes/no model check for subject scores between 0.80 and 0.97,
+  with answers cached in SQLite.
+- **Free-tier limit (5 requests/minute).** A threshold sweep caused a 429.
+  Fix: wait-and-retry on 429, and I removed the sweep.
+- **Missing cost entries.** The eval script threw away embedding usage, so
+  those calls were never logged. Fixed by storing post vectors and logging each
+  embedding once.

@@ -3,13 +3,13 @@
     "title": "How red foxes hunt in winter",
     "body": "Red foxes listen for mice moving under the snow, then pounce from above. Their thick orange coats keep them warm while they hunt at dawn and dusk.",
     "expected_subject": "red fox",
-    "correct_images": ["red_fox1.jpg", "red_fox2.jpg"]
+    "correct_images": ["red_fox1.jpg", "red_fox2.jpg", "red_fox3.jpg"]
     },
     {
     "title": "Inside a gray wolf pack",
     "body": "Gray wolves live in family packs. The pack hunts together, travels long distances and howls to keep in touch.",
     "expected_subject": "gray wolf",
-    "correct_images": ["gray_wolf1.jpg", "gray_wolf2.jpg"]
+    "correct_images": ["gray_wolf1.jpg", "gray_wolf2.jpg", "gray_wolf3.jpg"]
     },
     {
     "title": "What causes a volcanic eruption?",
@@ -39,6 +39,78 @@
     "title": "Choosing a first dog",
     "body": "A good family dog is friendly, easy to train and happy with daily walks. Consider your space and schedule, and plan for early socialization and regular vet visits.",
     "expected_subject": "dog",
-    "correct_images": ["dog1.jpg", "husky1.jpg"]
+    "correct_images": ["dog1.jpg", "husky1.jpg", "dog2.jpg", "dog3.jpg"]
+    },
+        {
+    "title": "How to care for a cactus",
+    "body": "Cacti need bright light and very little water, so overwatering is the most common way to kill one. Use gritty soil and a pot with drainage holes.",
+    "expected_subject": "cactus",
+    "correct_images": ["cactus1.jpg"]
+    },
+    {
+    "title": "Making pizza at home",
+    "body": "A very hot oven, a soft dough and a few fresh toppings give you a pizza with a charred crust and bubbling cheese.",
+    "expected_subject": "pizza",
+    "correct_images": ["pizza1.jpg"]
+    },
+    {
+    "title": "Commuting by bicycle in the city",
+    "body": "Cycling to work saves money, keeps you fit and often beats traffic. Choose a good lock, lights and a route with bike lanes.",
+    "expected_subject": "bicycle",
+    "correct_images": ["bicycle1.jpg"]
+    },
+    {
+    "title": "Owls: masters of the night",
+    "body": "Owls hunt in darkness using silent flight and extremely sharp hearing, and can turn their heads almost all the way round.",
+    "expected_subject": "owl",
+    "correct_images": ["owl1.jpg"]
+    },
+    {
+    "title": "How arctic foxes survive the winter",
+    "body": "Arctic foxes grow a thick white coat, curl up against the wind and store food in autumn to survive the polar winter.",
+    "expected_subject": "arctic fox",
+    "correct_images": ["arctic_fox1.jpg"]
+    },
+    {
+    "title": "Keeping an indoor cat happy",
+    "body": "Indoor cats need scratching posts, climbing spots and daily play to stay healthy and avoid boredom.",
+    "expected_subject": "cat",
+    "correct_images": ["cat1.jpg", "cat2.jpg"]
+    },
+    {
+    "title": "Brown bears and hibernation",
+    "body": "Brown bears eat heavily through autumn and then rest in dens through winter, living off stored fat.",
+    "expected_subject": "brown bear",
+    "correct_images": ["bear1.jpg", "bear2.jpg"]
+    },
+    {
+    "title": "Why deer shed their antlers",
+    "body": "Every winter, male deer drop their antlers and grow a new set in spring, one of the fastest-growing tissues in any animal.",
+    "expected_subject": "deer",
+    "correct_images": ["deer1.jpg", "deer2.jpg"]
+    },
+    {
+    "title": "Growing roses in a small garden",
+    "body": "Roses like full sun, regular feeding and yearly pruning. Pick a disease-resistant variety to save effort.",
+    "expected_subject": "rose",
+    "correct_images": ["rose1.jpg"]
+    },
+    {
+    "title": "Buying your first motorcycle",
+    "body": "Start with a light, forgiving bike, buy proper protective gear and take a safety course before riding on busy roads.",
+    "expected_subject": "motorcycle",
+    "correct_images": ["motorcycle1.jpg"]
+    },
+    {
+    "title": "Where to see the northern lights",
+    "body": "The aurora borealis is best seen in dark skies far from city lights, on clear nights in winter.",
+    "expected_subject": "aurora borealis",
+    "correct_images": []
+    },
+    {
+    "title": "A short history of the submarine",
+    "body": "From wooden prototypes to nuclear fleets, submarines changed naval warfare and deep-sea exploration.",
+    "expected_subject": "submarine",
+    "correct_images": []
     }
 ]
