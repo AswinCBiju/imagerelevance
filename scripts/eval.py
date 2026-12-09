@@ -2,17 +2,29 @@ import json
 from pathlib import Path
 
 from app import guard
-from app.db import all_vectors, get_conn, migrate
-from app.embeddings import embed_text, cosine
+from app.db import (
+    all_vectors, get_conn, get_post_vector, log_call,
+    migrate, save_post_vector, upsert_post,
+)
+from app.embeddings import embed_text
 
 migrate()
 conn = get_conn()
 images = all_vectors(conn)
 posts = json.loads(Path("data/posts.json").read_text())
 
-# Embed each post once, so tuning doesn't cost extra API calls
+# Load each post's saved vector. Embed (and log the cost) only the first time.
+new_embeddings = 0
 for p in posts:
-    p["vector"], _ = embed_text(f"{p['title']}. {p['body']}")
+    post_id = upsert_post(conn, p)
+    vec = get_post_vector(conn, post_id)
+    if vec is None:
+        vec, usage = embed_text(f"{p['title']}. {p['body']}")
+        save_post_vector(conn, post_id, vec, usage["model"])
+        log_call(conn, "embedding", None, usage, post_id=post_id)
+        new_embeddings += 1
+    p["vector"] = vec
+print(f"new post embeddings this run: {new_embeddings}")
 
 
 def evaluate():
@@ -29,7 +41,6 @@ def evaluate():
     return right, rows
 
 
-# Current thresholds, post by post
 right, rows = evaluate()
 print(f"MIN_SIMILARITY={guard.MIN_SIMILARITY}  MIN_SUBJECT_SIM={guard.MIN_SUBJECT_SIM}")
 for p, img, sim, reasons, ok in rows:
@@ -39,4 +50,3 @@ for p, img, sim, reasons, ok in rows:
         for r in reasons[:2]:
             print(f"           - {r}")
 print(f"\n{right}/{len(posts)} correct\n")
-

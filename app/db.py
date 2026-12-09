@@ -56,11 +56,12 @@ def save_result(conn, filename: str, status: str, tags: dict | None = None, erro
         )
     conn.commit()
 
-def log_call(conn, kind: str, image_id: int | None, usage: dict) -> None:
+
+def log_call(conn, kind: str, image_id: int | None, usage: dict, post_id: int | None = None) -> None:
     conn.execute(
-        """INSERT INTO ai_calls (kind, model, image_id, input_tokens, output_tokens, cost_micro_usd)
-           VALUES (?, ?, ?, ?, ?, ?)""",
-        (kind, usage["model"], image_id, usage["input_tokens"],
+        """INSERT INTO ai_calls (kind, model, image_id, post_id, input_tokens, output_tokens, cost_micro_usd)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (kind, usage["model"], image_id, post_id, usage["input_tokens"],
          usage["output_tokens"], usage["cost_micro_usd"]),
     )
     conn.commit()
@@ -73,6 +74,7 @@ def get_image_id(conn, filename: str) -> int:
 def is_done(conn, filename: str) -> bool:
     row = conn.execute("SELECT status FROM images WHERE filename = ?", (filename,)).fetchone()
     return bool(row) and row["status"] in ("tagged", "flagged")
+
 
 def save_vector(conn, image_id: int, vector: list[float], model: str) -> None:
     conn.execute(
@@ -102,3 +104,47 @@ def all_vectors(conn):
            JOIN image_tags t ON t.image_id = i.id"""
     ).fetchall()
     return [(dict(r) | {"vector": json.loads(r["vector"])}) for r in rows]
+
+
+# ---------- posts ----------
+
+def upsert_post(conn, post: dict) -> int:
+    """Insert or update a post (matched by title). Returns its id.
+
+    If the body text changed, the saved vector is deleted so it gets re-embedded.
+    """
+    existing = conn.execute(
+        "SELECT id, body FROM posts WHERE title = ?", (post["title"],)
+    ).fetchone()
+    if existing and existing["body"] != post["body"]:
+        conn.execute("DELETE FROM post_vectors WHERE post_id = ?", (existing["id"],))
+    conn.execute(
+        """INSERT INTO posts (title, body, expected_subject, expected_category, label_images)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(title) DO UPDATE SET
+               body = excluded.body,
+               expected_subject = excluded.expected_subject,
+               expected_category = excluded.expected_category,
+               label_images = excluded.label_images""",
+        (post["title"], post["body"], post.get("expected_subject"),
+         post.get("expected_category"), json.dumps(post.get("correct_images", []))),
+    )
+    conn.commit()
+    return conn.execute("SELECT id FROM posts WHERE title = ?", (post["title"],)).fetchone()["id"]
+
+
+def get_post_vector(conn, post_id: int) -> list[float] | None:
+    row = conn.execute(
+        "SELECT vector FROM post_vectors WHERE post_id = ?", (post_id,)
+    ).fetchone()
+    return json.loads(row["vector"]) if row else None
+
+
+def save_post_vector(conn, post_id: int, vector: list[float], model: str) -> None:
+    conn.execute(
+        """INSERT INTO post_vectors (post_id, vector, model, dims) VALUES (?, ?, ?, ?)
+           ON CONFLICT(post_id) DO UPDATE SET
+               vector = excluded.vector, model = excluded.model, dims = excluded.dims""",
+        (post_id, json.dumps(vector), model, len(vector)),
+    )
+    conn.commit()
