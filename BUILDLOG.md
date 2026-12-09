@@ -22,3 +22,12 @@
 - **Missing cost entries.** The eval script threw away embedding usage, so
   those calls were never logged. Fixed by storing post vectors and logging each
   embedding once.
+## Prompt tuning moved the failures instead of removing them
+- After tightening the extraction prompt, the wolf post was fixed but the deer
+  post broke ("antler" extracted as the subject, so a deer photo was refused).
+  Score stayed 22/24 (15/17 top-1, 7/7 correct refusals, 0 wrong suggestions).
+- I stopped tuning the prompt because each round just changed which post
+  failed, and further edits would be fitting the test set. Both failures are
+  over-refusals (the guard failed safe). Likely real fix: give the yes/no
+  check the post title, not just the extracted subject. Not done yet.
+- I did not relabel the tulip post to make it pass.

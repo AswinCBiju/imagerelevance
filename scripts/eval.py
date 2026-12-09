@@ -24,6 +24,13 @@ for p in posts:
         log_call(conn, "embedding", None, usage, post_id=post_id)
         new_embeddings += 1
     p["vector"] = vec
+    row = conn.execute(
+        "SELECT subject, category FROM post_analysis WHERE post_id = ?", (post_id,)
+    ).fetchone()
+    if row:
+        p["hand_subject"] = p["expected_subject"]
+        p["expected_subject"] = row["subject"]
+        p["expected_category"] = row["category"]
 print(f"new post embeddings this run: {new_embeddings}")
 
 
