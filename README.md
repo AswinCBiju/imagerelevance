@@ -153,7 +153,7 @@ Dockerfile, docker-compose.yml, capstone.yaml  (run setup)
 - [x] Use model-extracted post subject/category in the guard
 - [x] Jobs table with progress and a call-budget guard
 - [x] FastAPI review API (approve / reject / inspect)
-- [ ] Docker setup (`docker compose up`)
+- [x] Docker setup (`docker compose up`)
 
 ## Limitations
 
