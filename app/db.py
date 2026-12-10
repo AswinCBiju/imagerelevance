@@ -209,3 +209,14 @@ def check_budget(conn) -> None:
         raise BudgetExceeded(f"daily call limit reached ({row['n']}/{max_calls})")
     if row["cost"] >= max_cost:
         raise BudgetExceeded(f"daily cost limit reached ({row['cost']}/{max_cost} micro-USD)")
+
+
+
+def get_post(conn, post_id: int):
+    return conn.execute(
+        "SELECT id, title, body FROM posts WHERE id = ?", (post_id,)
+    ).fetchone()
+
+
+def list_posts(conn):
+    return conn.execute("SELECT id, title FROM posts ORDER BY id").fetchall()

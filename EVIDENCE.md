@@ -31,3 +31,11 @@ Command: `python3 -m scripts.costs`
 
 ## Budget guard
 Command: `MAX_CALLS_PER_DAY=1 python3 -c "from app.db import get_conn, check_budget; check_budget(get_conn())"`
+```
+app.db.BudgetExceeded: daily call limit reached (238/1)
+```
+## Jobs table
+Command: `python3 -m scripts.jobs`
+```
+{'id': 1, 'kind': 'tag_images', 'status': 'done', 'total': 0, 'done': 0, 'failed': 0, 'error': None, 'started_at': '2026-12-09 13:23:22', 'finished_at': '2026-12-09 13:23:22'}
+```
