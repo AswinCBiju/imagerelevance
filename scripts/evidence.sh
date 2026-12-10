@@ -20,3 +20,4 @@ run "Semantic matching, tables, indexes, migrations" "python3 -m scripts.proofs_
 run "Schema validation of model output" "grep -n 'class ImageTags\|model_validate_json' app/*.py"
 run "Retries (503 backoff, 429 wait)" "grep -n '429\|503' app/vision.py"
 run "Secrets: .env not tracked by git" "git ls-files | grep -x .env || echo '.env is not tracked'"
+run "Retries (5xx backoff, 429 wait)" "sed -n 30,43p app/vision.py"

@@ -13,3 +13,8 @@ print("\nTables:", [r[0] for r in c.execute(
 print("Indexes:", [r[0] for r in c.execute(
     "select name from sqlite_master where type='index' and name not like 'sqlite_%' order by name")])
 print("Migrations applied:", [r[0] for r in c.execute("select name from schema_migrations order by name")])
+print("\nFlagged (low confidence):", c.execute(
+    "select i.filename, t.subject, t.confidence from images i "
+    "join image_tags t on t.image_id = i.id where i.status = 'flagged'").fetchall())
+print("Images with valid tags:", c.execute("select count(*) from image_tags").fetchone()[0],
+      "of", c.execute("select count(*) from images").fetchone()[0])
