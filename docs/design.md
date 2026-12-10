@@ -125,3 +125,16 @@ Bad input returns a clean 4xx with a JSON error, never a 500.
 - Exact vision and embedding model names (confirm current names in AI Studio).
 - Subject comparison in the guard: exact string match fails ("dog" vs "Siberian Husky").
   Likely fix: compare subject embeddings against a subject threshold. Decide when building the guard.
+## Final guard design (as built)
+Rules run in order; the first failure rejects the candidate with a reason.
+1. Image confidence >= 0.70 (otherwise flagged and never suggested)
+2. Category equals the post's extracted category
+3. Subject embedding similarity >= 0.80; at or above 0.97 accept; between,
+   a cached yes/no model check decides
+4. Post-to-image cosine similarity >= 0.75
+`suggest()` tries the top 5 ranked candidates. If none pass, the result is
+"no confident match" with one reason per rejected candidate.
+
+Thresholds were tuned on the first 7 eval posts only. Post subject and
+category come from a schema-validated Gemini extraction, cached in SQLite.
+Non-goal: no frontend, and no model comparison.

@@ -1,3 +1,5 @@
+import logging
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Path
@@ -6,6 +8,7 @@ from pydantic import BaseModel, Field
 from app import services
 from app.db import BudgetExceeded, migrate
 
+log = logging.getLogger("uvicorn.error")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -38,8 +41,8 @@ def _run(fn, *args):
     except BudgetExceeded as e:
         raise HTTPException(status_code=429, detail=f"budget limit: {e}")
     except Exception as e:
+        log.exception("unhandled error in %s", getattr(fn, "__name__", "service"))
         raise HTTPException(status_code=502, detail=f"upstream AI error: {type(e).__name__}")
-
 
 @app.get("/health")
 def health():

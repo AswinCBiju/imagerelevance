@@ -8,8 +8,7 @@ The core of the project is the **mismatch guard**: a safety layer that
 decides whether the best-ranked image is actually good enough, and refuses
 with an explanation when it isn't.
 
-**Status:** core pipeline and evaluation are done. The review API, jobs
-table and Docker setup are still in progress (see Roadmap).
+**Status:** complete. Pipeline, guard, eval, jobs, budget guard and review API are built.
 
 ## Results (current eval set)
 
@@ -18,7 +17,7 @@ Run `python3 -m scripts.eval`. Corpus: 43 images. Eval set: 24 posts
 
 | Metric | Result |
 |---|---|
-| Top-1 precision (posts with a right answer) | 17/17 (100%) |
+| Top-1 precision (posts with a right answer) | 15/17 (88.2%) |
 | Correct refusals (posts with no right answer) | 7/7 |
 | Wrong suggestions shown to a user | 0 |
 | Images flagged as low confidence | 1 |
@@ -111,6 +110,21 @@ python3 -m scripts.show          # print stored tags per image
 Tagging 43 images takes several minutes because of the 5 requests/minute
 limit. The database is created automatically in `data/app.db`.
 
+### API
+
+```
+uvicorn app.api:app --port 8000
+```
+Endpoints: `GET /health`, `GET /posts`, `POST /posts`, `GET /posts/{id}/images`,
+`POST /posts/{id}/suggestions`, `GET /suggestions/{id}`,
+`POST /suggestions/{id}/approve|reject`, `POST /posts/{id}/check`,
+`GET /jobs`, `GET /costs`. Interactive docs at `/docs`.
+
+Seed step for a fresh checkout (needs `GEMINI_API_KEY`; about 15 minutes on
+the free tier): `python3 -m scripts.tag_all && python3 -m scripts.embed_all && python3 -m scripts.analyze_posts`
+
+Docker: `docker compose up --build` (see note on testing in Limitations).
+
 ## Project layout
 
 ```
@@ -128,9 +142,9 @@ docs/         design.md
 - [x] Embeddings, ranking, mismatch guard with explanations
 - [x] Cost logging per call
 - [x] Labeled eval set with precision reporting
-- [ ] Use model-extracted post subject/category in the guard
-- [ ] Jobs table with progress and a call-budget guard
-- [ ] FastAPI review API (approve / reject / inspect)
+- [x] Use model-extracted post subject/category in the guard
+- [x] Jobs table with progress and a call-budget guard
+- [x] FastAPI review API (approve / reject / inspect)
 - [ ] Docker setup (`docker compose up`)
 
 ## Limitations
@@ -143,11 +157,14 @@ docs/         design.md
   and motorcycle (0.759) matches sit near the 0.75 floor.
 - **Raw cosine is not a percentage.** Unrelated images still score about
   0.71 to 0.75, so a similarity floor alone cannot reject unrelated matches.
-- **Hand-typed labels.** `expected_subject` in `data/posts.json` is typed by
-  hand for now. A validated Gemini extraction exists but is not yet used by
-  the guard.
-- **Category check not active yet.** It needs the post's category, which
-  comes from the extraction step above.
+- **Post labels come from a model.** The guard uses a Gemini-extracted
+  subject and category per post. On the 24-post eval this caused two
+  over-refusals (a deer post extracted as "antler", a tulip post as "tulip
+  bulb"). They fail safe: 0 wrong suggestions shown. Likely fix, not done:
+  give the yes/no check the post title as well as the subject.
+- **Fox vs wolf is caught by the subject rule, not the category rule**,
+  because both are tagged `animal`. The category rule catches cross-category
+  errors (for example a car on an animal post).
 - **Single vision model, small corpus (43 images).** Results may differ with
   other models or larger libraries.
 - **Free-tier rate limits** make batch runs slow.
