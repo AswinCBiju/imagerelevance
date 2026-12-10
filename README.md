@@ -34,16 +34,19 @@ Images --(tag_all)--> Gemini vision --> validated tags + confidence --> SQLite
                               image_vectors
 
 Post text --> embed(post text) --> post_vectors (cached)
+          \--> Gemini extracts subject + category --> post_analysis (cached)
                                     |
               rank images by cosine similarity
                                     v
                                MISMATCH GUARD
         1. image confidence >= 0.7
-        2. category matches (when the post's category is known)
+        2. category equals the post's extracted category
         3. subject check (embedding similarity, then a model yes/no)
         4. page similarity >= 0.75
                                     v
         suggested image + reasons   OR   "no confident match" + reasons
+                                    v
+        stored as a suggestion --> human approves or rejects (review API)
 ```
 
 ### The guard, in detail
@@ -73,16 +76,17 @@ the second refused. The yes/no check fixes this.
 - **Low-confidence flagging.** Confidence below 0.7 marks the image
   `flagged` instead of accepting it. The prompt contains a scoring rubric,
   because unprompted Gemini reported 0.9 on a mildly blurry image.
-- **Retries.** 503 errors retry with backoff; 429 (free-tier limit) waits 60 s.
+- **Retries.** 5xx errors retry with backoff (2 s, 4 s, 8 s); 429 (free-tier limit) waits 60 s.
 - **Resumable batch tagging.** `tag_all` skips images already done.
 - **Cost tracking.** Every vision, embedding and text call is logged in
   `ai_calls` with tokens and cost in integer micro-USD.
-- **Caching.** Post vectors and subject-match answers are stored in SQLite,
-  so repeat runs make no new API calls.
+- **Caching.** Post vectors, subject embeddings, post analyses and
+  subject-match answers are stored in SQLite, so repeat runs make no new API
+  calls.
 
 ## Stack ($0, no credit card)
 
-Python 3.12, SQLite, Pydantic, Gemini free tier
+Python 3.12, FastAPI, SQLite, Pydantic, Gemini free tier
 (`gemini-2.5-flash` for vision/text, `gemini-embedding-001`, 768 dimensions,
 `SEMANTIC_SIMILARITY` task type). Free tier limit: 5 requests/minute.
 
@@ -105,6 +109,8 @@ python3 -m scripts.embed_all     # embed image tags into vectors
 python3 -m scripts.eval          # run the guard over data/posts.json
 python3 -m scripts.costs         # show the cost log summary
 python3 -m scripts.show          # print stored tags per image
+python3 -m scripts.analyze_posts # extract each post's subject + category
+python3 -m scripts.jobs          # show batch job progress
 ```
 
 Tagging 43 images takes several minutes because of the 5 requests/minute
@@ -129,12 +135,14 @@ Docker: `docker compose up --build` (see note on testing in Limitations).
 
 ```
 app/          db.py, vision.py, embeddings.py, guard.py,
-              subject_match.py, schema.py, post_analysis.py
+              subject_match.py, schema.py, post_analysis.py,
+              api.py, services.py
 scripts/      batch and evaluation scripts
 migrations/   numbered SQL files, applied in order
 data/         images/ (with CREDITS.md), posts.json (eval set)
 docs/         design.md
 ```
+Dockerfile, docker-compose.yml, capstone.yaml  (run setup)
 
 ## Roadmap
 
@@ -150,9 +158,15 @@ docs/         design.md
 ## Limitations
 
 - **Small eval set.** 24 posts is enough to show behavior, not to prove
-  reliability. 100% on this set does not mean 100% in general.
+  reliability. The scores here (88.2% top-1, 0 wrong suggestions) may not
+  hold on a larger or differently written set. The labels were written by
+  one person (me), and one of them, the tulip post, is arguably debatable.
 - **Thresholds were tuned on the first 7 posts.** The 17 posts added later
   were not used for tuning, so they are the more honest evidence.
+- **The post-extraction prompt was edited twice after seeing eval failures.**
+  Its examples were deliberately chosen outside the eval set, and I stopped
+  when failures just moved to other posts, but those two rounds still make
+  the 88.2% slightly optimistic.
 - **Some accepts are close to the line.** For example the bicycle (0.763)
   and motorcycle (0.759) matches sit near the 0.75 floor.
 - **Raw cosine is not a percentage.** Unrelated images still score about
@@ -168,6 +182,8 @@ docs/         design.md
 - **Single vision model, small corpus (43 images).** Results may differ with
   other models or larger libraries.
 - **Free-tier rate limits** make batch runs slow.
+- **Photographer credits were not recorded** for most images (see
+  `data/images/CREDITS.md`). All are from Unsplash or Pexels, which allow free use.
 
 ## Images
 

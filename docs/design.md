@@ -137,4 +137,5 @@ Rules run in order; the first failure rejects the candidate with a reason.
 
 Thresholds were tuned on the first 7 eval posts only. Post subject and
 category come from a schema-validated Gemini extraction, cached in SQLite.
-Non-goal: no frontend, and no model comparison.
+Suggestions are stored and reviewed through the API (approve / reject).
+Non-goals: no frontend, no model comparison.
