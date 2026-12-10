@@ -220,3 +220,42 @@ def get_post(conn, post_id: int):
 
 def list_posts(conn):
     return conn.execute("SELECT id, title FROM posts ORDER BY id").fetchall()
+
+# ---------- suggestions and review ----------
+
+def save_suggestion(conn, s: dict) -> int:
+    cur = conn.execute(
+        """INSERT INTO suggestions (post_id, decision, image_filename, similarity, reasons, ranking)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (s["post_id"], s["decision"], s["image"], s["similarity"],
+         json.dumps(s["reasons"]), json.dumps(s["ranking"])),
+    )
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_suggestion(conn, suggestion_id: int):
+    return conn.execute("SELECT * FROM suggestions WHERE id = ?", (suggestion_id,)).fetchone()
+
+
+def set_review(conn, suggestion_id: int, status: str, note: str | None) -> None:
+    conn.execute(
+        """UPDATE suggestions SET status = ?, review_note = ?, reviewed_at = CURRENT_TIMESTAMP
+           WHERE id = ?""",
+        (status, note, suggestion_id),
+    )
+    conn.commit()
+
+
+def cost_summary(conn) -> list[dict]:
+    rows = conn.execute(
+        """SELECT kind, COUNT(*) AS calls, SUM(input_tokens) AS input_tokens,
+                  SUM(output_tokens) AS output_tokens, SUM(cost_micro_usd) AS cost_micro_usd
+           FROM ai_calls GROUP BY kind ORDER BY kind"""
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def list_jobs(conn, limit: int = 20) -> list[dict]:
+    rows = conn.execute("SELECT * FROM jobs ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    return [dict(r) for r in rows]

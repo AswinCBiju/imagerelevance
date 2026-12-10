@@ -39,3 +39,10 @@
   Found while reading guard.py for the jobs work. Fix: store subject vectors
   in SQLite and log each embedding once. Added a jobs table (progress and
   failed counts) and a daily call/cost budget guard.
+
+## API layout
+- Split into three layers: `api.py` (HTTP only, maps errors to 404/422/429/502),
+  `services.py` (logic), `db.py` (SQL). Bad input gives a validation error
+  (422), unknown ids a 404, hitting the budget a 429, and a failing AI call a
+  502, so the API shouldn't return a 500 for bad input.
+- POST /posts upserts by title, so a retried request doesn't create duplicates.
