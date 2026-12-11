@@ -6,7 +6,7 @@ Command: low-confidence image and tag coverage
 
 ```
 [('blurry3.jpg', 'abstract light blurs', 0.1)]
-43 of 43 images have valid tags
+40 of 40 images have valid tags
 ```
 
 ### Probe 2: ranked suggestions for the red fox post
@@ -51,7 +51,7 @@ rule. The category rule is shown separately below (car forced onto the fox post)
 
 
 ### Jobs
-Note: the 43 images were tagged before the jobs table existed. This row comes
+Note: the 40 images were tagged before the jobs table existed. This row comes
 from a later run where nothing was left to tag, so it shows the table and
 status tracking work, not a long run's progress counts.
 

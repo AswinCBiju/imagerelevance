@@ -12,7 +12,7 @@ with an explanation when it isn't.
 
 ## Results (current eval set)
 
-Run `python3 -m scripts.eval`. Corpus: 43 images. Eval set: 24 posts
+Run `python3 -m scripts.eval`. Corpus: 40 images. Eval set: 24 posts
 (17 with a correct image, 7 with no correct image).
 
 | Metric | Result |
@@ -113,7 +113,7 @@ python3 -m scripts.analyze_posts # extract each post's subject + category
 python3 -m scripts.jobs          # show batch job progress
 ```
 
-Tagging 43 images takes several minutes because of the 5 requests/minute
+Tagging 40 images takes several minutes because of the 5 requests/minute
 limit. The database is created automatically in `data/app.db`.
 
 ### API
@@ -179,7 +179,7 @@ Dockerfile, docker-compose.yml, capstone.yaml  (run setup)
 - **Fox vs wolf is caught by the subject rule, not the category rule**,
   because both are tagged `animal`. The category rule catches cross-category
   errors (for example a car on an animal post).
-- **Single vision model, small corpus (43 images).** Results may differ with
+- **Single vision model, small corpus (40 images).** Results may differ with
   other models or larger libraries.
 - **Free-tier rate limits** make batch runs slow.
 - **Photographer credits were not recorded** for most images (see
