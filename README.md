@@ -17,12 +17,13 @@ Run `python3 -m scripts.eval`. Corpus: 40 images. Eval set: 24 posts
 
 | Metric | Result |
 |---|---|
-| Top-1 precision (posts with a right answer) | 15/17 (88.2%) |
+| Top-1 precision (posts with a right answer) | 16/17 (94.1%) |
 | Correct refusals (posts with no right answer) | 7/7 |
 | Wrong suggestions shown to a user | 0 |
 | Images flagged as low confidence | 1 |
 
 These numbers need honest context: see [Limitations](#limitations).
+These results are subject to change on each fresh run. may not always be the same
 
 ## How it works
 
