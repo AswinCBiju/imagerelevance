@@ -46,3 +46,36 @@
   (422), unknown ids a 404, hitting the budget a 429, and a failing AI call a
   502, so the API shouldn't return a 500 for bad input.
 - POST /posts upserts by title, so a retried request doesn't create duplicates.
+
+## Scaling the eval set
+- Grew the corpus to 43 images and the eval set to 24 posts. The guard
+  thresholds were tuned on the first 7 posts only. The posts added later
+  passed without tuning at first (24/24 with hand-typed subjects), which I
+  treat as the more honest signal.
+- Added lookalike no-match posts (lion, red panda, pickup truck) to try to
+  break the guard, since refusing unrelated topics is easy and refusing close
+  relatives is the real test.
+
+## Post analysis vs hand labels
+- Replaced hand-typed `expected_subject` with a schema-validated Gemini
+  extraction (subject + category), cached in SQLite. Its subject matched my
+  hand label exactly on 14 of 24 posts. The other 10 differed only in wording
+  (plural vs singular, an extra word, a synonym). I added "singular,
+  lowercase" to the prompt to cut the cosmetic differences.
+
+## Extraction made the guard over-refuse
+- After switching to model-extracted subjects, 2 posts went wrong (22/24):
+  "gray wolf pack" and "tulip bulbs" were extracted as the subject, and the
+  subject check correctly judged that a plain "gray wolf" or "tulips" photo
+  doesn't match those. The guard failed safe (0 wrong suggestions shown) but
+  over-refused. My first prompt fix flipped the wolf post but broke the deer
+  post ("antler"), so I stopped tuning and did not relabel the tulip post.
+
+## Review workflow
+- Suggestions are stored with their reasons and ranking so a reviewer can see
+  why an image was chosen or refused. Approving or rejecting twice with the
+  same action is a no-op; a contradicting action returns 409. A "no confident
+  match" result can't be approved.
+- Forcing the wolf onto the fox post is rejected with a *subject* mismatch,
+  not a category mismatch, because both are tagged `animal`. The category
+  rule is shown separately with a car forced onto the fox post.
